@@ -28,9 +28,12 @@ classifiers = [
 ]
 
 dependencies = [
+    "filelock>=3.20.1",
     "polars",
- "pytest>=8.4.1",
- "rustworkx",
+    "pytest>=8.4.1",
+    "rustworkx",
+    "tornado>=6.5",
+    "uv>=0.8.6",
 ]
 
 [dependency-groups]
