@@ -4,8 +4,8 @@ Implementation of the pack classes
 
 from __future__ import annotations
 
-from dataclasses import dataclass  # For classes
 from abc import ABC  # For metaclasses
+from dataclasses import dataclass  # For classes
 from typing import ClassVar, override
 
 import rx_model.drug_classes.atom as a
@@ -17,8 +17,8 @@ from rx_model.drug_classes.generic import (
     PackEntry,  # For contents
     PackNode,  # For interface
 )
-from utils.enums import ConceptClassId
 from utils.classes import SortedTuple  # For typing
+from utils.enums import ConceptClassId
 from utils.exceptions import PackCreationError  # For PackEntry
 
 
@@ -157,7 +157,7 @@ class BrandedPack[Id: ConceptIdentifier](__MetaBrandedPack[Id]):
     """
 
     identifier: Id
-    unbranded: ClinicalPack[Id]  # pyright: ignore[reportIncompatibleVariableOverride]  # noqa: E501
+    unbranded: ClinicalPack[Id]  # pyright: ignore[reportIncompatibleVariableOverride]
     brand_name: a.BrandName[Id]
 
     @override
@@ -227,7 +227,7 @@ class BrandedPackBox[Id: ConceptIdentifier](__MetaBrandedPack[Id]):
     """
 
     identifier: Id
-    unbranded: ClinicalPackBox[Id]  # pyright: ignore[reportIncompatibleVariableOverride]  # noqa: E501
+    unbranded: ClinicalPackBox[Id]  # pyright: ignore[reportIncompatibleVariableOverride]
     unboxed: BrandedPack[Id]
 
     @override

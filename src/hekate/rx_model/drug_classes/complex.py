@@ -14,9 +14,9 @@ from abc import ABC, abstractmethod  # For mixins
 from dataclasses import dataclass
 from typing import override  # For type annotations
 
-from rx_model.drug_classes.base import ConceptIdentifier
 import rx_model.drug_classes.strength as st
 from rx_model.drug_classes import atom as a
+from rx_model.drug_classes.base import ConceptIdentifier
 from rx_model.drug_classes.generic import DrugNode  # Generic parent class
 from utils.classes import (
     PyRealNumber,  # For strength comparison
@@ -364,7 +364,7 @@ class ClinicalDrugForm[Id: ConceptIdentifier](DrugNode[Id, None]):
         return SortedTuple([(ing, None) for ing in self.ingredients])
 
     @override
-    def get_precise_ingredients(self) -> list[None]:  # pyright: ignore[reportIncompatibleMethodOverride]  # noqa: E501
+    def get_precise_ingredients(self) -> list[None]:  # pyright: ignore[reportIncompatibleMethodOverride]
         return [None] * len(self.ingredients)
 
     @override
@@ -423,7 +423,7 @@ class BrandedDrugForm[Id: ConceptIdentifier](DrugNode[Id, None]):
         return self.clinical_drug_form.get_strength_data()
 
     @override
-    def get_precise_ingredients(self) -> list[None]:  # pyright: ignore[reportIncompatibleMethodOverride]  # noqa: E501
+    def get_precise_ingredients(self) -> list[None]:  # pyright: ignore[reportIncompatibleMethodOverride]
         return self.clinical_drug_form.get_precise_ingredients()
 
     @override
@@ -892,7 +892,7 @@ class ClinicalDrugBox[Id: ConceptIdentifier, S: st.UnquantifiedStrength](
     __Boxed[Id, S]
 ):
     identifier: Id
-    unboxed: ClinicalDrug[Id, S]  # pyright: ignore[reportIncompatibleVariableOverride]  # noqa: E501
+    unboxed: ClinicalDrug[Id, S]  # pyright: ignore[reportIncompatibleVariableOverride]
     box_size: int
 
     @override
@@ -958,7 +958,7 @@ class QuantifiedClinicalBox[Id: ConceptIdentifier, C: st.Concentration](
     __Boxed[Id, st.LiquidQuantity],
 ):
     identifier: Id
-    unboxed: QuantifiedClinicalDrug[Id, C]  # pyright: ignore[reportIncompatibleVariableOverride]  # noqa: E501
+    unboxed: QuantifiedClinicalDrug[Id, C]  # pyright: ignore[reportIncompatibleVariableOverride]
     unquantified: ClinicalDrugBox[Id, C]
     # NOTE: integrity checks between unboxed and unquantified contributing nodes
     # have to be handled by hierarchy builder
@@ -1024,7 +1024,7 @@ class BrandedDrugBox[Id: ConceptIdentifier, S: st.UnquantifiedStrength](
     __Boxed[Id, S]
 ):
     identifier: Id
-    unboxed: BrandedDrug[Id, S]  # pyright: ignore[reportIncompatibleVariableOverride]  # noqa: E501
+    unboxed: BrandedDrug[Id, S]  # pyright: ignore[reportIncompatibleVariableOverride]
     clinical_box: ClinicalDrugBox[Id, S]
 
     @override
@@ -1089,7 +1089,7 @@ class QuantifiedBrandedBox[Id: ConceptIdentifier, C: st.Concentration](
     __Boxed[Id, st.LiquidQuantity],
 ):
     identifier: Id
-    unboxed: QuantifiedBrandedDrug[Id]  # pyright: ignore[reportIncompatibleVariableOverride]  # noqa: E501
+    unboxed: QuantifiedBrandedDrug[Id]  # pyright: ignore[reportIncompatibleVariableOverride]
     quant_clinical_box: QuantifiedClinicalBox[Id, C]
 
     @override

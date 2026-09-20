@@ -3,7 +3,6 @@ import rx_model.drug_classes.atom as a
 import rx_model.drug_classes.base as b
 from utils.classes import SortedTuple
 
-
 # All fixtures exist for all of the test functions
 permafixture = pytest.fixture(scope="package")
 
@@ -124,7 +123,7 @@ def test_atoms_eq(
     with pytest.raises(TypeError):
         assert acetaminophen != _tylenol
     # But not on None
-    assert acetaminophen != None  # noqa: E711
+    assert acetaminophen is not None
 
     # ConceptCodeVocab
     assert omop_apap_1 == omop_apap_2

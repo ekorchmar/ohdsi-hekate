@@ -1,29 +1,28 @@
 import pytest
 import rx_model.drug_classes.atom as a
-import rx_model.drug_classes.complex as c
 import rx_model.drug_classes.base as b
+import rx_model.drug_classes.complex as c
 import rx_model.drug_classes.strength as st
 from utils.classes import SortedTuple
 
-
 from .test_atom import (
-    permafixture,
     # Ingredients
     acetaminophen,
-    paracetamol,
+    # Brand Names
+    advicor,
+    bupap,
     haloperidol,
     # Precise Ingredients
     haloperidol_decanoate,
     haloperidol_etherate,
-    # Brand Names
-    advicor,
-    bupap,
-    # Dosage Forms
-    oral_tablet,
-    oral_solution,
     # Unit
     mg,
     ml,
+    oral_solution,
+    # Dosage Forms
+    oral_tablet,
+    paracetamol,
+    permafixture,
 )
 
 

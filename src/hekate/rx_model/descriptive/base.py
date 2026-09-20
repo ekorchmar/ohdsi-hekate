@@ -3,11 +3,10 @@ Contains base classes for declarative OMOP representation of RxNorm and
 RxNorm Extension concepts.
 """
 
-from utils.enums import DomainId, VocabularyId, ConceptClassId  # For enums
 from dataclasses import dataclass  # For dataclass definitions
 
 import polars as pl  # For expression definitions
-
+from utils.enums import ConceptClassId, DomainId, VocabularyId  # For enums
 
 RX_VOCAB = VocabularyId.RXE, VocabularyId.RXN
 

@@ -5,15 +5,22 @@ from source drug node definitions.
 
 import logging
 from collections import OrderedDict  # for unit map preserving conversion factor
-from collections.abc import Generator, Iterable, Mapping, Sequence, Iterator
+from collections.abc import (
+    Callable,
+    Generator,
+    Iterable,
+    Iterator,
+    Mapping,
+    Sequence,
+)
 from itertools import product  # For permutations of precedented translations
-from typing import Callable, NamedTuple
+from typing import NamedTuple
 
 import polars as pl  # for dataframes
+import rx_model.hierarchy as h  # For atom containers
 from csv_read.source_input import BuildRxEInput  # for type annotation
 from rx_model import drug_classes as dc  # for concept classes
-import rx_model.hierarchy as h  # For atom containers
-from utils.classes import SortedTuple, PyRealNumber
+from utils.classes import PyRealNumber, SortedTuple
 from utils.exceptions import (
     ForeignNodeCreationError,
     ForeignPackCreationError,
@@ -349,7 +356,7 @@ class NodeTranslator:
                     assert isinstance(possible_content, dc.DrugNode)
 
                     entry = dc.PackEntry(
-                        possible_content,  # pyright: ignore[reportUnknownArgumentType]  # noqa: E501
+                        possible_content,  # pyright: ignore[reportUnknownArgumentType]
                         amount,
                         box_size,
                     )
@@ -533,7 +540,7 @@ class NodeTranslator:
                 for scaled_v, true_unit in self._translate_strength_measure(
                     strength_data.amount_value, strength_data.amount_unit
                 ):
-                    yield dc.SolidStrength(scaled_v, true_unit)  # pyright: ignore[reportReturnType] # noqa: E501
+                    yield dc.SolidStrength(scaled_v, true_unit)  # pyright: ignore[reportReturnType]
                 return
 
             case dc.LiquidConcentration:
@@ -549,7 +556,7 @@ class NodeTranslator:
                 for (scaled_n, n_unit), (scaled_d, d_unit) in product(
                     num_permut, den_permut
                 ):
-                    yield dc.LiquidConcentration(  # pyright: ignore[reportReturnType] # noqa: E501
+                    yield dc.LiquidConcentration(  # pyright: ignore[reportReturnType]
                         numerator_value=scaled_n / scaled_d,
                         numerator_unit=n_unit,
                         denominator_unit=d_unit,
@@ -571,7 +578,7 @@ class NodeTranslator:
                 for (scaled_n, n_unit), (scaled_d, d_unit) in product(
                     num_permut, den_permut
                 ):
-                    yield dc.LiquidQuantity(  # pyright: ignore[reportReturnType] # noqa: E501
+                    yield dc.LiquidQuantity(  # pyright: ignore[reportReturnType]
                         numerator_value=scaled_n,
                         numerator_unit=n_unit,
                         denominator_value=scaled_d,
@@ -585,7 +592,7 @@ class NodeTranslator:
                 assert strength_data.numerator_unit
                 pct_map = self._unit_map[strength_data.numerator_unit]
                 for pct_u, conv in pct_map.items():  # What if?...
-                    yield dc.GasPercentage(  # pyright: ignore[reportReturnType] # noqa: E501
+                    yield dc.GasPercentage(  # pyright: ignore[reportReturnType]
                         conv * strength_data.numerator_value, pct_u
                     )
                 return
@@ -646,10 +653,10 @@ class NodeTranslator:
             (supplier, dc.Supplier),
         ):
             if attr is not None:
-                attrs = self.try_map_atom(attr.identifier, class_)  # pyright: ignore[reportUnknownVariableType]  # noqa: E501
+                attrs = self.try_map_atom(attr.identifier, class_)  # pyright: ignore[reportUnknownVariableType]
             else:
                 attrs = [None]
-            all_attrs.append(list(enumerate(attrs)))  # pyright: ignore[reportUnknownArgumentType, reportUnknownMemberType]  # noqa: E501
+            all_attrs.append(list(enumerate(attrs)))  # pyright: ignore[reportUnknownArgumentType, reportUnknownMemberType]
 
         return AttributePermutations(*all_attrs)
 

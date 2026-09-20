@@ -4,11 +4,10 @@ Contains definitions for Marketed Product pseudo-class.
 
 from __future__ import annotations
 
-
+from rx_model.descriptive.base import ConceptDefinition
 from rx_model.drug_classes.marketed import (
     MarketedProductNode,
 )  # for parent relations
-from rx_model.descriptive.base import ConceptDefinition
 from utils.enums import ConceptClassId, DomainId, VocabularyId
 
 MARKETED_PRODUCT_DEFINITION = ConceptDefinition(

@@ -6,8 +6,8 @@ concept hierarchy.
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from typing import override  # for HierarchyNode interface
 from dataclasses import dataclass  # for PackEntry
+from typing import override  # for HierarchyNode interface
 
 import rx_model.drug_classes.atom as a
 import rx_model.drug_classes.strength as st
@@ -16,8 +16,8 @@ from rx_model.drug_classes.base import (
     HierarchyNode,  # For node interface
 )
 from utils.classes import SortedTuple  # For typing
-from utils.enums import ConceptClassId  # For typing
 from utils.constants import BOX_SIZE_LIMIT  # aka Postgres smallint limit
+from utils.enums import ConceptClassId  # For typing
 
 
 class DrugNode[
@@ -131,7 +131,7 @@ class DrugNode[
                 )
             case PackNode():
                 return any(
-                    self.is_superclass_of_drug_node(entry.drug)  # pyright: ignore[reportArgumentType]  # noqa: E501
+                    self.is_superclass_of_drug_node(entry.drug)  # pyright: ignore[reportArgumentType]
                     for entry in other.get_entries()
                 )
             case a.Ingredient():

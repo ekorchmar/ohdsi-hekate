@@ -12,7 +12,7 @@ from rx_model.descriptive.base import (
 from rx_model.descriptive.relationship import (
     RelationshipDescription,  # For mono-attribute relations
 )
-from utils.enums import DomainId, VocabularyId, ConceptClassId, Cardinality
+from utils.enums import Cardinality, ConceptClassId, DomainId, VocabularyId
 
 # RxN/E Ingredients
 INGREDIENT_DEFINITION = ConceptDefinition(
@@ -48,7 +48,7 @@ class MonoAtributeDefiniton(ConceptDefinition):
                 f"DrugNode does not have a '{self.node_getter}' attribute"
             )
 
-        if not callable(getattr(dc.DrugNode, self.node_getter)):  # pyright: ignore[reportAny]  # noqa: E501
+        if not callable(getattr(dc.DrugNode, self.node_getter)):  # pyright: ignore[reportAny]
             raise ValueError(
                 f"'{self.node_getter}' attribute is not callable on DrugNode"
             )

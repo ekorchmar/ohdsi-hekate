@@ -261,6 +261,7 @@ dev = [
     { name = "pre-commit" },
     { name = "pyright" },
     { name = "uv" },
+    { name = "vulture" },
 ]
 dev-full = [
     { name = "graphviz" },
@@ -270,6 +271,7 @@ dev-full = [
     { name = "scalene" },
     { name = "snakeviz" },
     { name = "uv" },
+    { name = "vulture" },
 ]
 graph = [
     { name = "graphviz" },
@@ -299,6 +301,7 @@ dev = [
     { name = "pre-commit" },
     { name = "pyright" },
     { name = "uv" },
+    { name = "vulture" },
 ]
 dev-full = [
     { name = "graphviz" },
@@ -308,6 +311,7 @@ dev-full = [
     { name = "scalene" },
     { name = "snakeviz" },
     { name = "uv" },
+    { name = "vulture" },
 ]
 graph = [
     { name = "graphviz" },
@@ -801,6 +805,15 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/38/e0/633e369b91bbc664df47dcb5454b6c7cf441e8f5b9d0c250ce9f0546401e/virtualenv-20.30.0.tar.gz", hash = "sha256:800863162bcaa5450a6e4d721049730e7f2dae07720e0902b0e4040bd6f9ada8", size = 4346945, upload-time = "2025-03-31T16:33:29.185Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/4c/ed/3cfeb48175f0671ec430ede81f628f9fb2b1084c9064ca67ebe8c0ed6a05/virtualenv-20.30.0-py3-none-any.whl", hash = "sha256:e34302959180fca3af42d1800df014b35019490b119eba981af27f2fa486e5d6", size = 4329461, upload-time = "2025-03-31T16:33:26.758Z" },
+]
+
+[[package]]
+name = "vulture"
+version = "2.16"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/66/3e/4d08c5903b2c0c70cad583c170cc4a663fc6a61e2ad00b711fcda61358cd/vulture-2.16.tar.gz", hash = "sha256:f8d9f6e2af03011664a3c6c240c9765b3f392917d3135fddca6d6a68d359f717", size = 52680, upload-time = "2026-03-25T14:41:27.141Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/f5/be/f935130312330614811dae2ea9df3f395f6d63889eb6c2e68c14507152ee/vulture-2.16-py3-none-any.whl", hash = "sha256:6e0f1c312cef1c87856957e5c2ca9608834a7c794c2180477f30bf0e4cc58eee", size = 26993, upload-time = "2026-03-25T14:41:26.21Z" },
 ]
 
 [[package]]

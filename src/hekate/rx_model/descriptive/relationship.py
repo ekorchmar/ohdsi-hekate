@@ -4,9 +4,9 @@ relationships.
 """
 
 from typing import NamedTuple
+
 from rx_model.descriptive.base import ConceptDefinition
 from utils.enums import Cardinality
-
 
 CARDINALITY_REQUIRED = [Cardinality.ONE, Cardinality.NONZERO]
 CARDINALITY_SINGLE = [Cardinality.ONE, Cardinality.OPTIONAL]

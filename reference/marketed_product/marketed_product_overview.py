@@ -1,5 +1,6 @@
-import polars as pl
 import pathlib
+
+import polars as pl
 
 pack_content = pathlib.Path("~/Downloads/RxNE/pack_content.csv").expanduser()
 pc = pl.read_csv(pack_content)

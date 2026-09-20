@@ -3,14 +3,14 @@ Contains the classes that hosts the drug concept hierarchy.
 """
 
 import logging
-from rx_model.hierarchy.generic import NumDenomU, AtomicConcept
-from collections.abc import Iterable
 from collections import ChainMap
+from collections.abc import Iterable
 from typing import Annotated
 
 import polars as pl
 import rustworkx as rx
 from rx_model import drug_classes as dc
+from rx_model.hierarchy.generic import AtomicConcept, NumDenomU
 from utils.exceptions import InvalidConceptIdError
 
 type HierarchyChecksum = int
@@ -74,10 +74,10 @@ class Atoms[Id: dc.ConceptIdentifier]:
         identifier_class: type[Id]
         if "concept_id" in frame.columns:
             identifier_columns = ["concept_id"]
-            identifier_class = dc.ConceptId  # pyright: ignore[reportAssignmentType] # noqa: E501
+            identifier_class = dc.ConceptId  # pyright: ignore[reportAssignmentType]
         elif {"concept_code", "vocabulary_id"} <= set(frame.columns):
             identifier_columns = ["concept_code", "vocabulary_id"]
-            identifier_class = dc.ConceptCodeVocab  # pyright: ignore[reportAssignmentType] # noqa: E501
+            identifier_class = dc.ConceptCodeVocab  # pyright: ignore[reportAssignmentType]
         else:
             raise ValueError(
                 "DataFrame must have either 'concept_id' or both"
@@ -97,7 +97,7 @@ class Atoms[Id: dc.ConceptIdentifier]:
         for *identifier, name, cls in frame.iter_rows():
             if cls == "Precise Ingredient":
                 continue
-            atom_identifier: Id = identifier_class(*identifier)  # pyright: ignore[reportArgumentType] # noqa: E501
+            atom_identifier: Id = identifier_class(*identifier)  # pyright: ignore[reportArgumentType]
             match cls:
                 case "Ingredient":
                     container = self.ingredient
@@ -117,8 +117,8 @@ class Atoms[Id: dc.ConceptIdentifier]:
                 case _:
                     raise ValueError(f"Unexpected concept class: {cls}")
 
-            container[atom_identifier] = constructor(  # pyright: ignore[reportArgumentType] # noqa: E501
-                identifier=atom_identifier,  # pyright: ignore[reportArgumentType] # noqa: E501
+            container[atom_identifier] = constructor(  # pyright: ignore[reportArgumentType]
+                identifier=atom_identifier,  # pyright: ignore[reportArgumentType]
                 concept_name=name,
             )
 
@@ -216,7 +216,7 @@ class RxHierarchy[Id: dc.ConceptIdentifier](
             #     rxne_node.get_strength_data()[0],
             #     (dc.SolidStrength | dc.LiquidConcentration),
             # ):
-            self.complex.setdefault(type(rxne_node), {})[  # pyright: ignore[reportUnknownArgumentType]  # noqa: E501
+            self.complex.setdefault(type(rxne_node), {})[  # pyright: ignore[reportUnknownArgumentType]
                 rxne_node.identifier
             ] = node_idx
         for idx in parent_indices:

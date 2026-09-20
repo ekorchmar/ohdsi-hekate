@@ -7,8 +7,8 @@ RxNorm and RxNorm Extension content. Source data is represented by the
 `ForeigStrength` class, which is not tied to the atomic Unit class.
 """
 
-import math  # For NaN checks
 import decimal  # For division checks
+import math  # For NaN checks
 from abc import (  # For abstract interfaces
     ABC,
     abstractmethod,
@@ -18,13 +18,13 @@ from typing import override  # For type annotations
 
 from rx_model.drug_classes import atom as a  # For unit classes
 from rx_model.drug_classes.base import ConceptId, ConceptIdentifier
+from utils.classes import PyRealNumber
 from utils.constants import (
     PERCENT_CONCEPT_ID,  # For gaseous percentage check
     STRENGTH_CLOSURE_BOUNDARY_HIGH,
     STRENGTH_CLOSURE_BOUNDARY_LOW,
 )
 from utils.exceptions import RxConceptCreationError
-from utils.classes import PyRealNumber
 
 HIGH = STRENGTH_CLOSURE_BOUNDARY_HIGH
 LOW = STRENGTH_CLOSURE_BOUNDARY_LOW
@@ -242,7 +242,7 @@ class LiquidQuantity(_StrengthMeta):
     @override
     def _unit_matches(self, other: _StrengthMeta) -> bool:
         concentration = self.get_unquantified()
-        return concentration._unit_matches(other)  # pyright: ignore[reportPrivateUsage]  # noqa: E501
+        return concentration._unit_matches(other)  # pyright: ignore[reportPrivateUsage]
 
     @override
     def _values_match(self, other: _StrengthMeta):
@@ -252,7 +252,7 @@ class LiquidQuantity(_StrengthMeta):
             if not (LOW <= diff <= HIGH):
                 return False
 
-        return self.get_unquantified()._values_match(other)  # pyright: ignore[reportPrivateUsage]  # noqa: E501
+        return self.get_unquantified()._values_match(other)  # pyright: ignore[reportPrivateUsage]
 
     def denominator_matches(self, other: "LiquidQuantity") -> bool:
         if self.denominator_unit != other.denominator_unit:
@@ -264,7 +264,7 @@ class LiquidQuantity(_StrengthMeta):
     def __post_init__(self):
         # Inherit checks from LiquidConcentration, as we are implicitly
         # a subclass
-        LiquidConcentration.__post_init__(self)  # pyright: ignore[reportArgumentType]  # noqa: E501
+        LiquidConcentration.__post_init__(self)  # pyright: ignore[reportArgumentType]
 
         if self.denominator_value <= 0:
             raise RxConceptCreationError(

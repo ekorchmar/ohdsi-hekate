@@ -8,13 +8,13 @@ from dataclasses import dataclass  # For dataclass definitions
 from typing import ClassVar  # For registry
 
 import rx_model.drug_classes as dc  # For drug classes
+from rx_model.descriptive.atom import (
+    DOSE_FORM_DEFINITION,  # For negative checks
+    MONO_ATTRIBUTE_RELATIONS,  # For attribute definitions
+)
 from rx_model.descriptive.base import (
     RX_VOCAB,
     ConceptDefinition,  # For content definitions
-)
-from rx_model.descriptive.atom import (
-    MONO_ATTRIBUTE_RELATIONS,  # For attribute definitions
-    DOSE_FORM_DEFINITION,  # For negative checks
 )
 from rx_model.descriptive.complex import (
     ComplexDrugNodeDefinition,  # For content definitions

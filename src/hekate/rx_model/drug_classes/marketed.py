@@ -5,6 +5,7 @@ Implementations of the Marketed Product pseudo-class.
 from dataclasses import dataclass
 from typing import override  # for HierarchyNode interface
 
+from rx_model.drug_classes import strength as st  # For strength data
 from rx_model.drug_classes.atom import (
     Ingredient,  # For superclass checks
     Supplier,  # For defining attribute
@@ -17,7 +18,6 @@ from rx_model.drug_classes.generic import (
     DrugNode,  # Drug content
     PackNode,  # Pack content
 )
-from rx_model.drug_classes import strength as st  # For strength data
 from utils.exceptions import RxConceptCreationError
 
 

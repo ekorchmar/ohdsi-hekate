@@ -38,7 +38,7 @@ dependencies = [
 
 [dependency-groups]
 graph = ["graphviz", "pillow"]
-dev = ["uv", "pyright", "pre-commit"]
+dev = ["uv", "pyright", "pre-commit", "vulture"]
 database = ["sqlalchemy", "pandas"]
 profile = ["scalene", "snakeviz"]
 dev-full = [
@@ -93,6 +93,15 @@ preview = true
 
 [tool.sqlfluff.core]
 dialect = "postgres"
+
+[tool.vulture]
+paths = ["src/hekate"]
+exclude = ["*/tests/*", "*/docs/*"]
+min_confidence = 60
+ignore_names = [
+  "discover_vertex", # rustworkx visitor callback, called by the library
+]
+sort_by_size = true
 
 [tool.uv.sources]
 ohdsi-hekate = { workspace = true }

@@ -7,8 +7,8 @@ choose a single virtual node to represent the concept.
 from __future__ import annotations
 
 import logging
+from abc import ABC, abstractmethod  # for resolver protocol
 from collections.abc import Mapping, Sequence  # for type annotations
-from abc import abstractmethod, ABC  # for resolver protocol
 from itertools import chain, groupby, product  # for concise iterations
 from typing import NamedTuple, override  # for ResultCharacteristics
 
@@ -187,7 +187,7 @@ class ResultCharacteristics(NamedTuple):
             case dc.DrugNode():
                 n_diff, d_diff = cls.StrengthDiff.from_strength_pair(
                     source_strength=source.get_strength_data(),
-                    target_strength=target.get_strength_data(),  # pyright: ignore[reportUnknownArgumentType]  # noqa: E501
+                    target_strength=target.get_strength_data(),  # pyright: ignore[reportUnknownArgumentType]
                 )
                 return cls(
                     ingredient_diff=source.precedence_data.ingredient_diff,
@@ -423,7 +423,7 @@ class DrugResolver(
                 ] = []
                 for node in cdc_nodes:
                     components: Sequence[_CDC]
-                    components = self.mapping_results[node]  # pyright: ignore[reportAssignmentType]  # noqa: E501
+                    components = self.mapping_results[node]  # pyright: ignore[reportAssignmentType]
                     by_ingredient = groupby(
                         sorted(components, key=lambda cdc: cdc.ingredient),
                         key=lambda cdc: cdc.ingredient,

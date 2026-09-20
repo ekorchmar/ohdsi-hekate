@@ -1,8 +1,8 @@
 """Constants for the project."""
 
-import polars as pl
-
 from typing import Final, Literal
+
+import polars as pl
 
 VALID_CONCEPT_START_DATE: Literal[1970_01_01] = 1970_01_01
 VALID_CONCEPT_END_DATE: Literal[2099_12_31] = 2099_12_31

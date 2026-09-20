@@ -20,13 +20,13 @@ from rustworkx.visualization import (  # For illustration
     graphviz_draw,
 )
 from rx_model.drug_classes import (
-    ConceptId,  # Typing
     ConceptCodeVocab,  # Typing
-    HierarchyNode,  # Operand
+    ConceptId,  # Typing
+    DrugNode,  # Entry point for packs
     ForeignDrugNode,  # Operand
     ForeignPackNode,  # Operand
+    HierarchyNode,  # Operand
     Ingredient,  # Entry point for drugs
-    DrugNode,  # Entry point for packs
     Strength,  # Typing
 )
 from rx_model.hierarchy.hosts import NodeIndex, RxHierarchy
@@ -81,7 +81,7 @@ class NodeFinder(rx.visit.BFSVisitor, ABC):
         # Will only be populated if save_subplot is True
         self.rejected_nodes: set[NodeIndex] = set()
         self._rejected_by_accepted: dict[NodeIndex, set[NodeIndex]] = {}
-        self.subgraph: None | rx.PyDiGraph[HierarchyNode[ConceptId], None] = (
+        self.subgraph: rx.PyDiGraph[HierarchyNode[ConceptId], None] | None = (
             None
         )
 
@@ -266,7 +266,7 @@ class DrugNodeFinder(NodeFinder):
 
         # The class of nodes to prune the search at. All descendants will be
         # redundant.
-        self.node: ForeignDrugNode[Strength | None] = node  # pyright: ignore[reportIncompatibleVariableOverride]  # noqa: E501
+        self.node: ForeignDrugNode[Strength | None] = node  # pyright: ignore[reportIncompatibleVariableOverride]
         self.aim_for: type[HierarchyNode[ConceptId]] = (
             self.node.best_case_class()
         )
@@ -305,7 +305,7 @@ class PackNodeFinder(NodeFinder):
 
         # The class of nodes to prune the search at. All descendants will be
         # redundant.
-        self.node: ForeignPackNode = node  # pyright: ignore[reportIncompatibleVariableOverride]  # noqa: E501
+        self.node: ForeignPackNode = node  # pyright: ignore[reportIncompatibleVariableOverride]
         self.aim_for: type[HierarchyNode[ConceptId]] = (
             self.node.best_case_class()
         )

@@ -2,34 +2,28 @@
 Contains implementations to read CSV data from Athena OMOP CDM Vocabularies
 """
 
-from itertools import zip_longest, chain  # For iteration
 import logging  # for typing
 from abc import ABC  # For shared table reading methods
-from collections.abc import Sequence, Mapping, Iterator  # for typing
+from collections.abc import Iterator, Mapping, Sequence  # for typing
+from itertools import chain, zip_longest  # For iteration
 from pathlib import Path  # To locate the CSV files
-from typing import Literal, NamedTuple, override, overload  # For typing
+from typing import Literal, NamedTuple, overload, override  # For typing
 
 import polars as pl  # For type hinting and schema definition
 from csv_read.generic import CSVReader, Schema  # To read files
+from rx_model import descriptive as d
 from rx_model import drug_classes as dc  # For concept classes
 from rx_model import hierarchy as h  # For hierarchy building
-from utils.exceptions import (
-    InvalidConceptIdError,
-    PackCreationError,
-    RxConceptCreationError,
-)  # For error handling
-
 from rx_model.hierarchy.hosts import NodeIndex
-from rx_model import descriptive as d
 from utils.classes import (
-    SortedTuple,
+    PlAthenaDate,
     # Polars types
     PlConceptId,
     PlRealNumber,
-    PyRealNumber,
-    PlString,
-    PlAthenaDate,
     PlSmallInt,
+    PlString,
+    PyRealNumber,
+    SortedTuple,
 )
 from utils.constants import (
     ALL_CONCEPT_RELATIONSHIP_IDS,
@@ -37,9 +31,14 @@ from utils.constants import (
     ATHENA_OVERFILTERING_WARNING,
     PERCENT_CONCEPT_ID,
 )
+from utils.enums import Cardinality
+from utils.enums import ConceptClassId as CCId
+from utils.exceptions import (
+    InvalidConceptIdError,
+    PackCreationError,
+    RxConceptCreationError,
+)  # For error handling
 from utils.logger import LOGGER
-from utils.enums import Cardinality, ConceptClassId as CCId
-
 
 # Type hint for a dictionary linking int concept_ids to indices in the hierarchy
 # graph. This serves as a temporary cache to speed up the hierarchy building
@@ -801,7 +800,7 @@ class OMOPVocabulariesV5:
                 failed_concept_ids.append(row.drug_concept_id)
                 continue
 
-            if not isinstance(strength, accepted_configurations_cls):  # pyright: ignore[reportUnnecessaryIsInstance]  # noqa: E501
+            if not isinstance(strength, accepted_configurations_cls):  # pyright: ignore[reportUnnecessaryIsInstance]
                 self.logger.debug(
                     f"Strength data {strength} for {row.drug_concept_id} did "
                     f"not match any of the accepted configurations of its class"
@@ -1013,8 +1012,8 @@ class OMOPVocabulariesV5:
 
         # Add drug nodes in order of declared inheritance
         drug_complexity_order: list[d.ComplexDrugNodeDefinition]
-        drug_complexity_order = (  # pyright: ignore[reportUnknownVariableType] # noqa: E501
-            d.ClassHierarchy.resolve_from_definitions(  # pyright: ignore[reportUnknownMemberType] # noqa: E501
+        drug_complexity_order = (  # pyright: ignore[reportUnknownVariableType]
+            d.ClassHierarchy.resolve_from_definitions(  # pyright: ignore[reportUnknownMemberType]
                 d.ComplexDrugNodeDefinition
             )
         )
@@ -1035,8 +1034,8 @@ class OMOPVocabulariesV5:
         )
         self.pack_content.materialize()
 
-        pack_complexity_order: list[d.PackDefinition] = (  # pyright: ignore[reportUnknownVariableType] # noqa: E501
-            d.ClassHierarchy.resolve_from_definitions(  # pyright: ignore[reportUnknownMemberType] # noqa: E501
+        pack_complexity_order: list[d.PackDefinition] = (  # pyright: ignore[reportUnknownVariableType]
+            d.ClassHierarchy.resolve_from_definitions(  # pyright: ignore[reportUnknownMemberType]
                 d.PackDefinition
             )
         )
@@ -2009,14 +2008,14 @@ class OMOPVocabulariesV5:
                         break
 
                     # Check class (programming error)
-                    if not isinstance(parent_node, parent_def.constructor):  # pyright: ignore[reportUnknownMemberType]  # noqa: E501
+                    if not isinstance(parent_node, parent_def.constructor):  # pyright: ignore[reportUnknownMemberType]
                         raise ValueError(
                             f"Expected {parent_id} to be of class "
                             f"{parent_def.class_id} for {concept_id}, "
                             f"got {type(parent_node)}"
                         )
 
-                    parent_data.setdefault(parent_def, []).append(parent_node)  # pyright: ignore[reportUnknownArgumentType]  # noqa: E501
+                    parent_data.setdefault(parent_def, []).append(parent_node)  # pyright: ignore[reportUnknownArgumentType]
                     parent_indices.append(parent_node_idx)
                 if parents_failed:
                     break
@@ -2118,9 +2117,7 @@ class OMOPVocabulariesV5:
                         ing: stg for ing, stg in node_strength[concept_id]
                     }
                 elif node_ingreds is not None:
-                    ing_id_strength = {
-                        ing_id: None for ing_id in node_ingreds[concept_id]
-                    }
+                    ing_id_strength = dict.fromkeys(node_ingreds[concept_id])
                 else:
                     # Programming error
                     raise ValueError(
@@ -2206,7 +2203,7 @@ class OMOPVocabulariesV5:
 
                             for parent_node in nodes:
                                 assert isinstance(a, d.MonoAtributeDefiniton)
-                                parent_atom: _MonoAttribute = getattr(  # pyright: ignore[reportAny]  # noqa: E501
+                                parent_atom: _MonoAttribute = getattr(  # pyright: ignore[reportAny]
                                     parent_node, a.node_getter
                                 )()
                                 own_atom = attr_data[a]
@@ -2390,7 +2387,7 @@ class OMOPVocabulariesV5:
             # Instantiate the class node
             node: dc.DrugNode[dc.ConceptId, dc.Strength | None]
             try:
-                node = definition.constructor.from_definitions(  # pyright: ignore[reportUnknownMemberType, reportUnknownVariableType] # noqa: E501
+                node = definition.constructor.from_definitions(  # pyright: ignore[reportUnknownMemberType, reportUnknownVariableType]
                     identifier=dc.ConceptId(concept_id),
                     parents={
                         p_def.omop_concept_class_id: nodes
@@ -2465,7 +2462,7 @@ class OMOPVocabulariesV5:
                 try:
                     mp = dc.MarketedProductNode(
                         identifier=dc.ConceptId(mp_id),
-                        terminal_parent=node,  # pyright: ignore[reportArgumentType]  # noqa: E501
+                        terminal_parent=node,  # pyright: ignore[reportArgumentType]
                         supplier=supplier,
                     )
                 except RxConceptCreationError as e:
@@ -2704,7 +2701,7 @@ class OMOPVocabulariesV5:
                         f"{attr_rel.target_definition.class_id} "
                         f"for {concept_id}, got {type(atom)}"
                     )
-                attr_data[attr_rel.target_definition] = atom  # pyright: ignore[reportArgumentType]  # noqa: E501
+                attr_data[attr_rel.target_definition] = atom  # pyright: ignore[reportArgumentType]
 
             # Parent concepts
             parent_indices: list[NodeIndex] = []
@@ -2856,7 +2853,7 @@ class OMOPVocabulariesV5:
                     box_size_def_mismatch = True
                     break
                 else:
-                    pc_box_size.append(size)  # pyright: ignore[reportArgumentType]  # noqa: E501
+                    pc_box_size.append(size)  # pyright: ignore[reportArgumentType]
             if box_size_def_mismatch:
                 continue  # to the next pack
 
@@ -2897,7 +2894,7 @@ class OMOPVocabulariesV5:
                     break
 
                 drug_node = self.hierarchy[pack_node_idx]
-                assert isinstance(drug_node, drug_node_definition.constructor)  # pyright: ignore[reportUnknownMemberType]  # noqa: E501
+                assert isinstance(drug_node, drug_node_definition.constructor)  # pyright: ignore[reportUnknownMemberType]
 
                 # HACK: Current modelling is ambiguous on if pack contents must
                 # share attributes (namely, Brand Name) with the pack. To
@@ -2926,12 +2923,12 @@ class OMOPVocabulariesV5:
                     case dc.QuantifiedBrandedDrug():
                         accepted_node = drug_node.unbranded
                     case dc.BrandedDrug():
-                        accepted_node = drug_node.clinical_drug  # pyright: ignore[reportUnknownMemberType, reportUnknownVariableType]  # noqa: E501
+                        accepted_node = drug_node.clinical_drug  # pyright: ignore[reportUnknownMemberType, reportUnknownVariableType]
                         # no-ops
                     case dc.ClinicalDrug():
-                        accepted_node = drug_node  # pyright: ignore[reportUnknownVariableType]  # noqa: E501
+                        accepted_node = drug_node  # pyright: ignore[reportUnknownVariableType]
                     case dc.QuantifiedClinicalDrug():
-                        accepted_node = drug_node  # pyright: ignore[reportUnknownVariableType]  # noqa: E501
+                        accepted_node = drug_node  # pyright: ignore[reportUnknownVariableType]
                     # Anything else is programming error
                     case _:  # pyright: ignore[reportUnknownVariableType]
                         raise ValueError("Unexpected node class")

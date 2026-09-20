@@ -19,7 +19,7 @@ class _RxAtom[Id: ConceptIdentifier]:
     identifier: Id
     concept_name: str
 
-    __slots__: ClassVar[tuple[str, ...]] = ("identifier", "concept_name")
+    __slots__: ClassVar[tuple[str, ...]] = ("concept_name", "identifier")
 
     def __post_init__(self):
         if not self.concept_name:
@@ -44,7 +44,7 @@ class _RxAtom[Id: ConceptIdentifier]:
     def __gt__(self, other: object) -> bool:
         if not isinstance(other, _RxAtom):
             return NotImplemented
-        return self.identifier > other.identifier  # pyright: ignore[reportUnknownVariableType,reportUnknownMemberType]  # noqa: E501
+        return self.identifier > other.identifier  # pyright: ignore[reportUnknownVariableType,reportUnknownMemberType]
 
     @override
     def __hash__(self) -> int:
@@ -89,8 +89,8 @@ class DoseForm[Id: ConceptIdentifier](_RxAtom[Id]):
 @dataclass(frozen=True, unsafe_hash=True)
 class PreciseIngredient(_RxAtom[ConceptId]):
     __slots__: ClassVar[tuple[str, ...]] = (
-        "identifier",
         "concept_name",
+        "identifier",
         "invariant",
     )
     invariant: Ingredient[ConceptId]

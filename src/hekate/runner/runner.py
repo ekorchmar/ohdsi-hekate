@@ -2,9 +2,9 @@ import argparse  # for Typing
 import datetime  # for naming directories
 import logging  # for logging
 import sys  # To read command line arguments
-from collections.abc import Sequence, Generator  # for annotations
-from pathlib import Path  # for file paths
+from collections.abc import Generator, Sequence  # for annotations
 from itertools import chain  # for flattening results
+from pathlib import Path  # for file paths
 
 import polars as pl  # for results writing
 import process as p  # for translator and resolver
@@ -13,9 +13,9 @@ from csv_read.source_input import BuildRxEInput  # for source data
 from runner.cli_args import HekateArgsParser  # for command line arguments
 from rx_model import drug_classes as dc  # for data classes
 from utils.constants import (
+    CUSTOM_CONCEPT_ID_START,  # To generate (temporary) ids
     VALID_CONCEPT_END_DATE,  # For valid relations formatting
     VALID_CONCEPT_START_DATE,  # ditto
-    CUSTOM_CONCEPT_ID_START,  # To generate (temporary) ids
 )
 from utils.exceptions import (
     ForeignPackCreationError,
@@ -536,8 +536,8 @@ class HekateRunner:
                 continue
 
             resolver = resolver_class(
-                source_prototype=prototype,  # pyright: ignore[reportArgumentType]  # noqa: E501
-                mapping_results=node_mappings,  # pyright: ignore[reportArgumentType]  # noqa: E501
+                source_prototype=prototype,  # pyright: ignore[reportArgumentType]
+                mapping_results=node_mappings,  # pyright: ignore[reportArgumentType]
                 logger=self.logger,
                 concept_handle=self.athena_rxne.concept,
             )

@@ -6,17 +6,13 @@ BuildRxE input CSV files.
 import logging
 from abc import ABC
 from collections.abc import Mapping, Sequence
-from pathlib import Path
-from typing import Callable
 from os.path import expandvars
+from pathlib import Path
 
 import polars as pl
 from utils.logger import LOGGER
 
 type Schema = Mapping[str, type[pl.DataType] | pl.Decimal]
-type LineFilter[D: pl.DataFrame | pl.Series | pl.LazyFrame | None] = Callable[
-    [pl.LazyFrame, D], pl.LazyFrame
-]
 
 
 class CSVReader[D: pl.DataFrame | pl.Series | pl.LazyFrame | None](ABC):

@@ -6,8 +6,8 @@ from enum import Enum  # for strength enum
 from typing import Final  # for type hinting
 
 import polars as pl  # for expressions
-from utils.constants import PERCENT_CONCEPT_ID  # for strength configuration
 import rx_model.drug_classes as dc  # for constructor classes
+from utils.constants import PERCENT_CONCEPT_ID  # for strength configuration
 
 
 class StrengthConfiguration(Enum):

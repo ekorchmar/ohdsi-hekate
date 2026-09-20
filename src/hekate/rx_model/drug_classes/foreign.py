@@ -6,7 +6,13 @@ drug concept hierarchy.
 from __future__ import annotations
 
 from dataclasses import dataclass  # For compact data representation
-from typing import NoReturn, override, NamedTuple
+from typing import NamedTuple, NoReturn, override
+
+import rx_model.drug_classes.atom as a
+import rx_model.drug_classes.complex as c
+import rx_model.drug_classes.pack as p
+import rx_model.drug_classes.strength as st
+from rx_model.descriptive import StrengthConfiguration
 from rx_model.drug_classes.base import (
     ConceptCodeVocab,  # Source identifier
     ConceptId,  # RxNorm identifier
@@ -15,18 +21,12 @@ from rx_model.drug_classes.base import (
 )
 from rx_model.drug_classes.generic import (
     DrugNode,  # Generic supertype for FDN
-    PackNode,  # Generic supertype for FPN
     PackEntry,  # FPN Pack content
+    PackNode,  # Generic supertype for FPN
 )
-import rx_model.drug_classes.atom as a
-import rx_model.drug_classes.strength as st
-import rx_model.drug_classes.complex as c
-import rx_model.drug_classes.pack as p
-from rx_model.descriptive import StrengthConfiguration
-
-from utils.classes import SortedTuple, PyRealNumber
-from utils.enums import ConceptClassId
+from utils.classes import PyRealNumber, SortedTuple
 from utils.constants import BOX_SIZE_LIMIT
+from utils.enums import ConceptClassId
 from utils.exceptions import ForeignNodeCreationError
 from utils.utils import count_repeated_first_entries
 
@@ -135,7 +135,7 @@ class ForeignPackNodePrototype(NamedTuple):
     brand_name: a.BrandName[ConceptCodeVocab] | None = None
     supplier: a.Supplier[ConceptCodeVocab] | None = None
 
-    def validate_entries(self) -> None | str:
+    def validate_entries(self) -> str | None:
         """
         Validates state of entry data. Returns None or error message text.
         """
@@ -169,7 +169,7 @@ class PrecedenceData(NamedTuple):
     supplier_diff: int = 0
 
     @override
-    def __add__(self, other: tuple[int, ...]) -> PrecedenceData:  # pyright: ignore[reportIncompatibleMethodOverride]  # noqa: E501
+    def __add__(self, other: tuple[int, ...]) -> PrecedenceData:  # pyright: ignore[reportIncompatibleMethodOverride]
         """
         Adds precedence data of two different drug nodes element-wise. Use case
         for this is calculating cumulative precedence deviation for pack node

@@ -17,18 +17,17 @@ import polars as pl  # for tabular data manipulation
 from csv_read.generic import CSVReader, Schema  # Inheriting
 from rx_model import drug_classes as dc  # for drug atoms and identifiers
 from rx_model import hierarchy as h  # For hierarchy and atom containers
-from utils.exceptions import (
-    ForeignDosageStrengthError,
-    ForeignNodeCreationError,
-)
 from utils.classes import (
     # For type aliases
     PlConceptId,
     PlRealNumber,
-    PyRealNumber,
-    SortedTuple,
-    PlString,
     PlSmallInt,
+    PlString,
+    SortedTuple,
+)
+from utils.exceptions import (
+    ForeignDosageStrengthError,
+    ForeignNodeCreationError,
 )
 from utils.logger import LOGGER
 
@@ -100,8 +99,6 @@ class DrugConceptStage(CSVReader[None]):
 
 
 class DSStage(CSVReader[pl.DataFrame]):
-    type dss_strength_tuple = tuple[PyRealNumber | None, dc.PseudoUnit]
-
     TABLE_SCHEMA: Schema = {
         "drug_concept_code": PlString,
         "ingredient_concept_code": PlString,

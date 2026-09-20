@@ -1,7 +1,7 @@
 import rx_model.drug_classes.atom as a
 import rx_model.drug_classes.complex as c
-import rx_model.drug_classes.pack as p
 import rx_model.drug_classes.marketed as m
+import rx_model.drug_classes.pack as p
 
 # TODO: move to "descriptive" module
 
