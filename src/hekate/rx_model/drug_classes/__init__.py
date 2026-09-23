@@ -38,17 +38,6 @@ from rx_model.drug_classes.complex import (
     QuantifiedClinicalBox,
     QuantifiedClinicalDrug,
 )
-from rx_model.drug_classes.foreign import (
-    BoundForeignStrength,
-    ForeignDrugNode,
-    ForeignNodePrototype,
-    ForeignPackEntryPrototype,
-    ForeignPackNode,
-    ForeignPackNodePrototype,
-    ForeignStrength,
-    PrecedenceData,
-    PseudoUnit,
-)
 from rx_model.drug_classes.generic import (
     DrugNode,
     PackEntry,
@@ -76,6 +65,17 @@ from rx_model.drug_classes.strength import (
     SolidStrength,
     Strength,
     UnquantifiedStrength,
+)
+from rx_model.drug_classes.foreign import (
+    BoundForeignStrength,
+    ForeignDrugNode,
+    ForeignNodePrototype,
+    ForeignPackEntryPrototype,
+    ForeignPackNode,
+    ForeignPackNodePrototype,
+    ForeignStrength,
+    PrecedenceData,
+    PseudoUnit,
 )
 
 __all__ = [
