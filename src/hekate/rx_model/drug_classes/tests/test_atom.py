@@ -1,7 +1,6 @@
 import pytest
 import rx_model.drug_classes.atom as a
 import rx_model.drug_classes.base as b
-from utils.classes import SortedTuple
 
 # All fixtures exist for all of the test functions
 permafixture = pytest.fixture(scope="package")
@@ -157,23 +156,10 @@ def test_node_interfaces_ingredient(
         omop_apap_ing,
     ]
 
-    # Predictable attributes
+    # Generic node interface is deprecated on Ingredient; must raise
     for ing in ings:
-        assert ing.get_strength_data() == SortedTuple([
-            (ing, None),
-        ])
-        assert ing.get_precise_ingredients() == [None]
-        assert all(
-            attr is None
-            for attr in [
-                ing.get_dose_form(),
-                ing.get_supplier(),
-                ing.get_brand_name(),
-            ]
-        )
-
-        # Superclass check
-        assert ing.is_superclass_of(ing)
+        with pytest.raises(NotImplementedError):
+            ing.is_superclass_of(ing)
 
 
 def test_node_interfaces_ingredient_superclass(
@@ -183,10 +169,13 @@ def test_node_interfaces_ingredient_superclass(
     haloperidol_ing = haloperidol
     paracetamol_ing = paracetamol
 
-    # Superclass check
-    assert acetaminophen_ing.is_superclass_of(paracetamol_ing)
-    assert not acetaminophen_ing.is_superclass_of(haloperidol_ing)
-    assert not haloperidol_ing.is_superclass_of(acetaminophen_ing)
+    # Superclass check is deprecated on Ingredient; must raise
+    with pytest.raises(NotImplementedError):
+        acetaminophen_ing.is_superclass_of(paracetamol_ing)
+    with pytest.raises(NotImplementedError):
+        acetaminophen_ing.is_superclass_of(haloperidol_ing)
+    with pytest.raises(NotImplementedError):
+        haloperidol_ing.is_superclass_of(acetaminophen_ing)
 
 
 def test_sorting_ingredient(

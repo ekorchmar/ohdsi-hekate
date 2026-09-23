@@ -120,10 +120,15 @@ def _haloperidol_45mg_ml(haloperidol, mg, ml):
 def test_ingredients_superclasses_of_cdc(
     apap_500mg, haloperidol_40mg_ml, acetaminophen, haloperidol
 ):
-    assert acetaminophen.is_superclass_of(apap_500mg)
-    assert haloperidol.is_superclass_of(haloperidol_40mg_ml)
-    assert not haloperidol.is_superclass_of(apap_500mg)
-    assert not acetaminophen.is_superclass_of(haloperidol_40mg_ml)
+    # Ingredient.is_superclass_of is deprecated; must raise
+    with pytest.raises(NotImplementedError):
+        acetaminophen.is_superclass_of(apap_500mg)
+    with pytest.raises(NotImplementedError):
+        haloperidol.is_superclass_of(haloperidol_40mg_ml)
+    with pytest.raises(NotImplementedError):
+        haloperidol.is_superclass_of(apap_500mg)
+    with pytest.raises(NotImplementedError):
+        acetaminophen.is_superclass_of(haloperidol_40mg_ml)
 
 
 def test_component_match(
