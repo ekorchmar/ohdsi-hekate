@@ -79,10 +79,12 @@ class DrugConceptStage(CSVReader[None]):
 
     @staticmethod
     def date_to_yyyymmdd(colname: str) -> pl.Expr:
+        # dt.month()/dt.day() are i8; must widen before scaling, else
+        # month/day * 100 overflows i8 and corrupts the sum.
         return (
             pl.col(colname).dt.year() * 1_00_00
-            + pl.col(colname).dt.month() * 1_00
-            + pl.col(colname).dt.day()
+            + pl.col(colname).dt.month().cast(pl.Int32) * 1_00
+            + pl.col(colname).dt.day().cast(pl.Int32)
         )
 
     @override

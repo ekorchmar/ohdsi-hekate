@@ -1,14 +1,8 @@
-import datetime
-
 import polars as pl
-import pytest
 from csv_read.source_input import DrugConceptStage
 
 
 def test_date_to_yyyymmdd():
-    if pl.__version__.split(".") <= ["1", "23", "0"]:
-        pytest.skip("Broken upstream")
-
     df = pl.DataFrame(
         data={
             "dt": (
