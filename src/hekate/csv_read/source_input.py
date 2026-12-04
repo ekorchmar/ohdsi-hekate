@@ -11,7 +11,7 @@ from collections.abc import (
     Sequence,
 )  # for type annotations
 from pathlib import Path  # for CSV locations
-from typing import NamedTuple, override
+from typing import ClassVar, NamedTuple, override
 
 import polars as pl  # for tabular data manipulation
 from csv_read.generic import CSVReader, Schema  # Inheriting
@@ -53,7 +53,7 @@ class _PCSViewRow(NamedTuple):
 
 
 class DrugConceptStage(CSVReader[None]):
-    TABLE_SCHEMA: Schema = {
+    TABLE_SCHEMA: ClassVar[Schema] = {
         "concept_code": PlString,
         "concept_name": PlString,
         "concept_class_id": PlString,
@@ -65,7 +65,7 @@ class DrugConceptStage(CSVReader[None]):
         "invalid_reason": PlString,
     }
 
-    TABLE_COLUMNS: list[str] = [
+    TABLE_COLUMNS: ClassVar[list[str]] = [
         "concept_code",
         "concept_name",
         "concept_class_id",
@@ -101,7 +101,7 @@ class DrugConceptStage(CSVReader[None]):
 
 
 class DSStage(CSVReader[pl.DataFrame]):
-    TABLE_SCHEMA: Schema = {
+    TABLE_SCHEMA: ClassVar[Schema] = {
         "drug_concept_code": PlString,
         "ingredient_concept_code": PlString,
         "amount_value": PlRealNumber,
@@ -113,7 +113,7 @@ class DSStage(CSVReader[pl.DataFrame]):
         "box_size": PlSmallInt,
     }
 
-    TABLE_COLUMNS: list[str] = [
+    TABLE_COLUMNS: ClassVar[list[str]] = [
         "drug_concept_code",
         "ingredient_concept_code",
         # Use matching order for strength tuple
@@ -137,7 +137,7 @@ class DSStage(CSVReader[pl.DataFrame]):
 
 
 class RelationshipToConcept(CSVReader[pl.DataFrame]):
-    TABLE_SCHEMA: Schema = {
+    TABLE_SCHEMA: ClassVar[Schema] = {
         "concept_code_1": PlString,
         "vocabulary_id_1": PlString,
         "concept_id_2": PlConceptId,
@@ -145,7 +145,7 @@ class RelationshipToConcept(CSVReader[pl.DataFrame]):
         "conversion_factor": PlRealNumber,
     }
 
-    TABLE_COLUMNS: list[str] = list(TABLE_SCHEMA.keys())
+    TABLE_COLUMNS: ClassVar[list[str]] = list(TABLE_SCHEMA.keys())
 
     @override
     def table_filter(
@@ -165,12 +165,12 @@ class RelationshipToConcept(CSVReader[pl.DataFrame]):
 
 
 class InternalRelationshipStage(CSVReader[pl.DataFrame]):
-    TABLE_SCHEMA: Schema = {
+    TABLE_SCHEMA: ClassVar[Schema] = {
         "concept_code_1": PlString,
         "concept_code_2": PlString,
     }
 
-    TABLE_COLUMNS: list[str] = list(TABLE_SCHEMA.keys())
+    TABLE_COLUMNS: ClassVar[list[str]] = list(TABLE_SCHEMA.keys())
 
     @override
     def table_filter(
@@ -188,13 +188,13 @@ class InternalRelationshipStage(CSVReader[pl.DataFrame]):
 
 
 class PCSStage(CSVReader[pl.DataFrame]):
-    TABLE_SCHEMA: Schema = {
+    TABLE_SCHEMA: ClassVar[Schema] = {
         "pack_concept_code": PlString,
         "drug_concept_code": PlString,
         "amount": PlSmallInt,
         "box_size": PlSmallInt,
     }
-    TABLE_COLUMNS: list[str] = list(TABLE_SCHEMA.keys())
+    TABLE_COLUMNS: ClassVar[list[str]] = list(TABLE_SCHEMA.keys())
 
     @override
     def table_filter(
@@ -357,7 +357,7 @@ class BuildRxEInput:
                 ).rename({"concept_code_2": field_name + "_code"})
             except pl.exceptions.ComputeError as e:
                 if crash_on_error:
-                    raise e
+                    raise
                 self.logger.error(
                     f"Error while validating uniqueness of {attr_class} data "
                     f"for Drug Products: {e}"
@@ -473,7 +473,7 @@ class BuildRxEInput:
 
             except pl.exceptions.ComputeError as e:
                 if crash_on_error:
-                    raise e
+                    raise
                 self.logger.error(
                     f"Error while validating uniqueness of {attr_class} data "
                     f"for Drug Products: {e}"

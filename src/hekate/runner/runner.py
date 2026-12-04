@@ -5,6 +5,7 @@ import sys  # To read command line arguments
 from collections.abc import Generator, Sequence  # for annotations
 from itertools import chain  # for flattening results
 from pathlib import Path  # for file paths
+from typing import ClassVar  # for class-level constants
 
 import polars as pl  # for results writing
 import process as p  # for translator and resolver
@@ -46,7 +47,7 @@ type _InterimPackResult = _InterimResult[
 
 
 class HekateRunner:
-    RESULTS_SCHEMA: dict[str, type[pl.DataType]] = {
+    RESULTS_SCHEMA: ClassVar[dict[str, type[pl.DataType]]] = {
         "concept_code_1": pl.Utf8,
         "vocabulary_id_1": pl.Utf8,
         "concept_name_1": pl.Utf8,
@@ -92,10 +93,8 @@ class HekateRunner:
         if gsc := self._args.graph_source_concepts:
             assert isinstance(gsc, str)
             self.concepts_to_graph.extend(
-                map(
-                    lambda v_c: dc.ConceptCodeVocab(*v_c.split(":")[::-1]),
-                    gsc.split(";"),
-                )
+                dc.ConceptCodeVocab(*v_c.split(":")[::-1])
+                for v_c in gsc.split(";")
             )
 
         self.run_dir: Path
@@ -420,17 +419,19 @@ class HekateRunner:
 
                 # If the node has no results yet and is supposed to be graphed,
                 # do it now -- we only graph the first option
-                if prototype.identifier in self.concepts_to_graph:
-                    if not result[prototype]:
-                        visitor.draw_subgraph(
-                            self.run_dir
-                            / "graphs"
-                            / (
-                                f"{prototype.identifier.vocabulary_id}_"
-                                f"{prototype.identifier.concept_code}.svg"
-                            ),
-                            use_identifier=prototype.identifier,
-                        )
+                if (
+                    prototype.identifier in self.concepts_to_graph
+                    and not result[prototype]
+                ):
+                    visitor.draw_subgraph(
+                        self.run_dir
+                        / "graphs"
+                        / (
+                            f"{prototype.identifier.vocabulary_id}_"
+                            f"{prototype.identifier.concept_code}.svg"
+                        ),
+                        use_identifier=prototype.identifier,
+                    )
 
                 result[prototype][option] = list(node_result.values())
 
@@ -500,17 +501,19 @@ class HekateRunner:
 
                 # If the node has no results yet and is supposed to be graphed,
                 # do it now -- we only graph the first option
-                if prototype.identifier in self.concepts_to_graph:
-                    if not result[prototype]:
-                        visitor.draw_subgraph(
-                            self.run_dir
-                            / "graphs"
-                            / (
-                                f"{prototype.identifier.vocabulary_id}_"
-                                f"{prototype.identifier.concept_code}.svg"
-                            ),
-                            use_identifier=prototype.identifier,
-                        )
+                if (
+                    prototype.identifier in self.concepts_to_graph
+                    and not result[prototype]
+                ):
+                    visitor.draw_subgraph(
+                        self.run_dir
+                        / "graphs"
+                        / (
+                            f"{prototype.identifier.vocabulary_id}_"
+                            f"{prototype.identifier.concept_code}.svg"
+                        ),
+                        use_identifier=prototype.identifier,
+                    )
 
                 result[prototype][option] = list(node_result.values())
 

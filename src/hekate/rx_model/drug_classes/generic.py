@@ -163,7 +163,7 @@ class PackEntry[Id: ConceptIdentifier]:
         """
         # NOTE: Comparison between different identifier types can only occur in
         # a programming error state
-        return self.drug.identifier < other.drug.identifier  # pyright: ignore[reportOperatorIssue, reportUnknownVariableType]  # noqa: 501
+        return self.drug.identifier < other.drug.identifier  # pyright: ignore[reportOperatorIssue, reportUnknownVariableType]
 
     def validate_entry(self) -> str | None:
         """

@@ -88,11 +88,7 @@ class DoseForm[Id: ConceptIdentifier](_RxAtom[Id]):
 @final
 @dataclass(frozen=True, unsafe_hash=True)
 class PreciseIngredient(_RxAtom[ConceptId]):
-    __slots__: ClassVar[tuple[str, ...]] = (
-        "concept_name",
-        "identifier",
-        "invariant",
-    )
+    __slots__: ClassVar[tuple[str, ...]] = ("invariant",)
     invariant: Ingredient[ConceptId]
 
     # NOTE: Since @dataclass overrides a lot of superclass methods, (and we need

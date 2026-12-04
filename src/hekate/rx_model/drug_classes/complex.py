@@ -63,7 +63,7 @@ class __MulticomponentMixin[
             return
 
         # Check for strength type mismatch
-        if len(set(cdc.strength.__class__ for cdc in container)) > 1:
+        if len({cdc.strength.__class__ for cdc in container}) > 1:
             msg = (
                 f"{self.__class__.__name__} {self.identifier} contains "
                 f"components with different strength types."
@@ -409,11 +409,13 @@ class BrandedDrugForm[Id: ConceptIdentifier](DrugNode[Id, None]):
         other: DrugNode[Id, st.Strength | None],
         passed_hierarchy_checks: bool = True,
     ) -> bool:
-        if not passed_hierarchy_checks:
-            if not self.clinical_drug_form.is_superclass_of_drug_node(
+        if (
+            not passed_hierarchy_checks
+            and not self.clinical_drug_form.is_superclass_of_drug_node(
                 other, passed_hierarchy_checks=False
-            ):
-                return False
+            )
+        ):
+            return False
 
         # Only check the brand name
         return self.brand_name == other.get_brand_name()
@@ -568,12 +570,14 @@ class BrandedDrug[Id: ConceptIdentifier, S: st.UnquantifiedStrength](
         other: DrugNode[Id, st.Strength | None],
         passed_hierarchy_checks: bool = True,
     ) -> bool:
-        if not passed_hierarchy_checks:
-            # Takes care of strength and dose form checks
-            if not self.clinical_drug.is_superclass_of_drug_node(
+        # Takes care of strength and dose form checks
+        if (
+            not passed_hierarchy_checks
+            and not self.clinical_drug.is_superclass_of_drug_node(
                 other, passed_hierarchy_checks=False
-            ):
-                return False
+            )
+        ):
+            return False
 
         return self.get_brand_name() == other.get_brand_name()
 
@@ -707,13 +711,15 @@ class QuantifiedClinicalDrug[Id: ConceptIdentifier, C: st.Concentration](
         other: DrugNode[Id, st.Strength | None],
         passed_hierarchy_checks: bool = True,
     ) -> bool:
-        if not passed_hierarchy_checks:
-            if not self.unquantified.is_superclass_of_drug_node(
+        if (
+            not passed_hierarchy_checks
+            and not self.unquantified.is_superclass_of_drug_node(
                 other, passed_hierarchy_checks=False
-            ):
-                return False
+            )
+        ):
+            return False
 
-        if not self.get_dose_form() == other.get_dose_form():
+        if self.get_dose_form() != other.get_dose_form():
             return False
 
         # Check all components regardless of passed_hierarchy_checks, as we have
@@ -814,11 +820,13 @@ class QuantifiedBrandedDrug[Id: ConceptIdentifier](
         other: DrugNode[Id, st.Strength | None],
         passed_hierarchy_checks: bool = True,
     ) -> bool:
-        if not passed_hierarchy_checks:
-            if not self.unbranded.is_superclass_of_drug_node(
+        if (
+            not passed_hierarchy_checks
+            and not self.unbranded.is_superclass_of_drug_node(
                 other, passed_hierarchy_checks=False
-            ):
-                return False
+            )
+        ):
+            return False
 
         return self.brand_name == other.get_brand_name()
 
@@ -905,11 +913,13 @@ class ClinicalDrugBox[Id: ConceptIdentifier, S: st.UnquantifiedStrength](
         other: DrugNode[Id, st.Strength | None],
         passed_hierarchy_checks: bool = True,
     ) -> bool:
-        if not passed_hierarchy_checks:
-            if not self.unboxed.is_superclass_of_drug_node(
+        if (
+            not passed_hierarchy_checks
+            and not self.unboxed.is_superclass_of_drug_node(
                 other, passed_hierarchy_checks=False
-            ):
-                return False
+            )
+        ):
+            return False
 
         # Box size can only match exactly
         return self.get_box_size() == other.get_box_size()

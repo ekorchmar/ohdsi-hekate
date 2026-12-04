@@ -70,15 +70,19 @@ class __MetaClinicalPack[Id: ConceptIdentifier](PackNode[Id], ABC):
         if not isinstance(other, PackNode):
             return False
 
-        if not passed_hierarchy_checks:
-            # Make sure that other node's pack entries match ours
-            if len(other.get_entries()) != len(self.entries) or any(
-                not p_entry.semantic_ancestor_of(n_entry)
-                for n_entry, p_entry in zip(self.entries, other.get_entries())
-            ):
-                return False
-
-        return True
+        # Make sure that other node's pack entries match ours
+        return not (
+            not passed_hierarchy_checks
+            and (
+                len(other.get_entries()) != len(self.entries)
+                or any(
+                    not p_entry.semantic_ancestor_of(n_entry)
+                    for n_entry, p_entry in zip(
+                        self.entries, other.get_entries()
+                    )
+                )
+            )
+        )
 
 
 class __MetaBrandedPack[Id: ConceptIdentifier](PackNode[Id], ABC):
@@ -93,13 +97,14 @@ class __MetaBrandedPack[Id: ConceptIdentifier](PackNode[Id], ABC):
         # NOTE: although current branded pack contents are automatically
         # reduced to clinical counterparts, this may change in the future
         for i, entry in enumerate(self.get_entries()):
-            if entry_brand_name := entry.drug.get_brand_name():
-                if not entry_brand_name == self.get_brand_name():
-                    raise PackCreationError(
-                        f"Entry #{i} in {self.__class__.__name__} "
-                        f"{self.identifier} specifies {entry_brand_name}, but "
-                        f"the pack has {self.get_brand_name()}"
-                    )
+            if (
+                entry_brand_name := entry.drug.get_brand_name()
+            ) and not entry_brand_name == self.get_brand_name():
+                raise PackCreationError(
+                    f"Entry #{i} in {self.__class__.__name__} "
+                    f"{self.identifier} specifies {entry_brand_name}, but "
+                    f"the pack has {self.get_brand_name()}"
+                )
 
     @override
     def get_entries(self) -> SortedTuple[PackEntry[Id]]:

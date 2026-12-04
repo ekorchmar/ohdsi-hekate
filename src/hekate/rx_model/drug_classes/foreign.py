@@ -6,13 +6,12 @@ drug concept hierarchy.
 from __future__ import annotations
 
 from dataclasses import dataclass  # For compact data representation
-from typing import NamedTuple, NoReturn, override
+from typing import TYPE_CHECKING, NamedTuple, NoReturn, override
 
 import rx_model.drug_classes.atom as a
 import rx_model.drug_classes.complex as c
 import rx_model.drug_classes.pack as p
 import rx_model.drug_classes.strength as st
-from rx_model.descriptive import StrengthConfiguration
 from rx_model.drug_classes.base import (
     ConceptCodeVocab,  # Source identifier
     ConceptId,  # RxNorm identifier
@@ -30,6 +29,9 @@ from utils.enums import ConceptClassId
 from utils.exceptions import ForeignNodeCreationError
 from utils.utils import count_repeated_first_entries
 
+if TYPE_CHECKING:
+    from rx_model.descriptive import StrengthConfiguration
+
 type _AnyComplex[Id: ConceptIdentifier] = (
     a.Ingredient[Id]  # Actually identifies possible multiple types
     | c.ClinicalDrugComponent[Id, st.UnquantifiedStrength]  # ditto
@@ -43,7 +45,6 @@ type _AnyComplex[Id: ConceptIdentifier] = (
     | c.ClinicalDrugBox[Id, st.UnquantifiedStrength]
     | c.BrandedDrugBox[Id, st.UnquantifiedStrength]
     | c.QuantifiedClinicalDrug[Id, st.LiquidConcentration | st.GasPercentage]
-    | c.QuantifiedBrandedDrug[Id]
     | c.QuantifiedClinicalBox[Id, st.LiquidConcentration | st.GasPercentage]
     | c.QuantifiedBrandedBox[Id, st.LiquidConcentration | st.GasPercentage]
 )
@@ -83,6 +84,10 @@ class ForeignStrength(NamedTuple):
         data. Implicitly assumes that the strength data is valid, as it is not
         the concern of this class.
         """
+        # Imported here: rx_model.descriptive imports rx_model.drug_classes
+        # at module level, so a top-level import would be circular.
+        from rx_model.descriptive import StrengthConfiguration
+
         if self.amount_unit is not None:
             return StrengthConfiguration.AMOUNT_ONLY
         if self.denominator_value is not None:

@@ -445,12 +445,12 @@ class DrugResolver(
                 # Returns best scored combination of components
                 return list(min(scored)[1])
         else:  # All multi-ingredient classes
-            all_pairs: list[tuple[_VirtualDrugNode, _Terminal]] = list(
+            all_pairs: list[tuple[_VirtualDrugNode, _Terminal]] = [
                 (source, target)
                 for source, targets in self.mapping_results.items()
                 for target in targets
                 if isinstance(target, best_class)
-            )
+            ]
             metadata = self.concept_handle.get_metadata([
                 target.identifier for _, target in all_pairs
             ])
@@ -517,12 +517,12 @@ class PackResolver(
 
         all_pairs: Sequence[
             tuple[dc.ForeignPackNode, dc.PackNode[dc.ConceptId]]
-        ] = list(
+        ] = [
             (source, target)
             for source, targets in nodes_with_pack.items()
             for target in targets
             if isinstance(target, best_class)
-        )
+        ]
         metadata = self.concept_handle.get_metadata([
             target.identifier for _, target in all_pairs
         ])

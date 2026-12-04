@@ -8,6 +8,7 @@ from abc import ABC
 from collections.abc import Mapping, Sequence
 from os.path import expandvars
 from pathlib import Path
+from typing import ClassVar
 
 import polars as pl
 from utils.logger import LOGGER
@@ -21,8 +22,8 @@ class CSVReader[D: pl.DataFrame | pl.Series | pl.LazyFrame | None](ABC):
     over their contents.
     """
 
-    TABLE_SCHEMA: Schema
-    TABLE_COLUMNS: list[str]
+    TABLE_SCHEMA: ClassVar[Schema]
+    TABLE_COLUMNS: ClassVar[list[str]]
 
     def table_filter(
         self, frame: pl.LazyFrame, valid_concepts: D = None
@@ -49,11 +50,11 @@ class CSVReader[D: pl.DataFrame | pl.Series | pl.LazyFrame | None](ABC):
         quote_char: str | None = None,
         reference_data: D = None,
     ):
-        """
+        r"""
         Args:
             path: Path to the CSV file.
 
-            delimiter: Delimiter used in the CSV file. Defaults to "\\t" as is
+            delimiter: Delimiter used in the CSV file. Defaults to "\t" as is
                 historically used by Athena.
 
             quote_char: Optional character used to quote fields. Defaults to

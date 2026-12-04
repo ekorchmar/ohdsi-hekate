@@ -63,7 +63,7 @@ class ClassHierarchy[N: ComplexDrugNodeDefinition | PackDefinition](rx.PyDAG):
             for parent_rel in definition.parent_relations:
                 parent_definition = parent_rel.target_definition
                 if parent_definition not in self.__indices:
-                    self._add_definition(parent_definition)  # pyright: ignore[reportArgumentType]  # noqa: 501
+                    self._add_definition(parent_definition)  # pyright: ignore[reportArgumentType]
                 parent_idx = self.__indices[parent_definition]
                 _ = self.add_edge(parent_idx, node_idx, None)
         else:
@@ -75,7 +75,7 @@ class ClassHierarchy[N: ComplexDrugNodeDefinition | PackDefinition](rx.PyDAG):
         Populates the graph with nodes from the provided node definition class.
         """
         for definition in node_definition.registry.values():
-            self._add_definition(definition)  # pyright: ignore[reportArgumentType]  # noqa: 501
+            self._add_definition(definition)  # pyright: ignore[reportArgumentType]
 
     def resolve_order(self) -> list[N]:
         """

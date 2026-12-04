@@ -7,7 +7,13 @@ from abc import ABC  # For shared table reading methods
 from collections.abc import Iterator, Mapping, Sequence  # for typing
 from itertools import chain, zip_longest  # For iteration
 from pathlib import Path  # To locate the CSV files
-from typing import Literal, NamedTuple, overload, override  # For typing
+from typing import (  # For typing
+    ClassVar,
+    Literal,
+    NamedTuple,
+    overload,
+    override,
+)
 
 import polars as pl  # For type hinting and schema definition
 from csv_read.generic import CSVReader, Schema  # To read files
@@ -73,12 +79,12 @@ class OMOPTable[IdS: pl.Series | None](CSVReader[IdS], ABC):
         TABLE_COLUMNS: Ordered sequence of columns to keep from the table.
     """
 
-    TABLE_SCHEMA: Schema
-    TABLE_COLUMNS: list[str]
+    TABLE_SCHEMA: ClassVar[Schema]
+    TABLE_COLUMNS: ClassVar[list[str]]
 
 
 class ConceptTable(OMOPTable[None]):
-    TABLE_SCHEMA: Schema = {
+    TABLE_SCHEMA: ClassVar[Schema] = {
         "concept_id": PlConceptId,
         "concept_name": PlString,
         "domain_id": PlString,
@@ -91,7 +97,7 @@ class ConceptTable(OMOPTable[None]):
         "valid_end_date": PlAthenaDate,
         "invalid_reason": PlString,
     }
-    TABLE_COLUMNS: list[str] = [
+    TABLE_COLUMNS: ClassVar[list[str]] = [
         "concept_id",
         "concept_name",
         "domain_id",  # Redundant, but may speed up filtering
@@ -155,7 +161,7 @@ class ConceptTable(OMOPTable[None]):
 
 
 class RelationshipTable(OMOPTable[pl.Series]):
-    TABLE_SCHEMA: Schema = {
+    TABLE_SCHEMA: ClassVar[Schema] = {
         "concept_id_1": PlConceptId,
         "concept_id_2": PlConceptId,
         "relationship_id": PlString,
@@ -163,7 +169,7 @@ class RelationshipTable(OMOPTable[pl.Series]):
         "valid_end_date": PlAthenaDate,
         "invalid_reason": PlString,
     }
-    TABLE_COLUMNS: list[str] = [
+    TABLE_COLUMNS: ClassVar[list[str]] = [
         "concept_id_1",
         "concept_id_2",
         "relationship_id",
@@ -190,7 +196,7 @@ class RelationshipTable(OMOPTable[pl.Series]):
 
 
 class StrengthTable(OMOPTable[pl.Series]):
-    TABLE_SCHEMA: Schema = {
+    TABLE_SCHEMA: ClassVar[Schema] = {
         "drug_concept_id": PlConceptId,
         "ingredient_concept_id": PlConceptId,
         "amount_value": PlRealNumber,
@@ -204,7 +210,7 @@ class StrengthTable(OMOPTable[pl.Series]):
         "valid_end_date": PlAthenaDate,
         "invalid_reason": PlString,
     }
-    TABLE_COLUMNS: list[str] = [
+    TABLE_COLUMNS: ClassVar[list[str]] = [
         "drug_concept_id",
         "ingredient_concept_id",
         "amount_value",
@@ -230,13 +236,13 @@ class StrengthTable(OMOPTable[pl.Series]):
 
 
 class AncestorTable(OMOPTable[pl.Series]):
-    TABLE_SCHEMA: Schema = {
+    TABLE_SCHEMA: ClassVar[Schema] = {
         "ancestor_concept_id": PlConceptId,
         "descendant_concept_id": PlConceptId,
         "min_levels_of_separation": PlSmallInt,
         "max_levels_of_separation": PlSmallInt,
     }
-    TABLE_COLUMNS: list[str] = [
+    TABLE_COLUMNS: ClassVar[list[str]] = [
         "ancestor_concept_id",
         "descendant_concept_id",
         # "min_levels_of_separation",
@@ -258,13 +264,13 @@ class AncestorTable(OMOPTable[pl.Series]):
 
 
 class PackContentTable(OMOPTable[pl.Series]):
-    TABLE_SCHEMA: Schema = {
+    TABLE_SCHEMA: ClassVar[Schema] = {
         "pack_concept_id": PlConceptId,
         "drug_concept_id": PlConceptId,
         "amount": PlSmallInt,
         "box_size": PlSmallInt,
     }
-    TABLE_COLUMNS: list[str] = [
+    TABLE_COLUMNS: ClassVar[list[str]] = [
         "pack_concept_id",
         "drug_concept_id",
         "amount",
@@ -339,7 +345,7 @@ class OMOPVocabulariesV5:
             .rename({"concept_id_2": "concept_id_target"})
             .select([
                 *concept.columns,
-                *map(lambda x: f"{x}_target", concept.columns),
+                *(f"{x}_target" for x in concept.columns),
             ])
         )
 
@@ -1256,18 +1262,21 @@ class OMOPVocabulariesV5:
         logger.warning(reason_full)
         bad_concepts_df = bad_concepts.to_frame(name="concept_id")
 
-        if ATHENA_OVERFILTERING_WARNING and total_count > 0:
-            if len(bad_concepts) / total_count > ATHENA_OVERFILTERING_TRESHOLD:
-                logger.warning(
-                    f"Overfiltering detected: {len(bad_concepts):,} concepts "
-                    f"out of {total_count:,} will be removed. Reason: "
-                    f"{reason_full}"
-                )
-                print(bad_concepts_df)
-                answer = input("Continue? [y/N] ")
-                if answer.lower() != "y":
-                    logger.warning("Operation aborted")
-                    raise ValueError(reason_full)
+        if (
+            ATHENA_OVERFILTERING_WARNING
+            and total_count > 0
+            and len(bad_concepts) / total_count > ATHENA_OVERFILTERING_TRESHOLD
+        ):
+            logger.warning(
+                f"Overfiltering detected: {len(bad_concepts):,} concepts "
+                f"out of {total_count:,} will be removed. Reason: "
+                f"{reason_full}"
+            )
+            print(bad_concepts_df)
+            answer = input("Continue? [y/N] ")
+            if answer.lower() != "y":
+                logger.warning("Operation aborted")
+                raise ValueError(reason_full)
 
         logger.info("Including all descendants of bad concepts")
         bad_descendants_df = (
@@ -1939,7 +1948,7 @@ class OMOPVocabulariesV5:
 
                 # Test atom class. Catching this means a programming error
                 if not isinstance(atom, attr_rel.target_definition.constructor):
-                    raise ValueError(
+                    raise TypeError(
                         f"Expected {attr_id} to be of class "
                         f"{attr_rel.target_definition.class_id} "
                         f"for {concept_id}, got {type(atom)}"
@@ -2009,7 +2018,7 @@ class OMOPVocabulariesV5:
 
                     # Check class (programming error)
                     if not isinstance(parent_node, parent_def.constructor):  # pyright: ignore[reportUnknownMemberType]
-                        raise ValueError(
+                        raise TypeError(
                             f"Expected {parent_id} to be of class "
                             f"{parent_def.class_id} for {concept_id}, "
                             f"got {type(parent_node)}"
@@ -2696,7 +2705,7 @@ class OMOPVocabulariesV5:
 
                 # Test atom class. Catching this means a programming error
                 if not isinstance(atom, attr_rel.target_definition.constructor):
-                    raise ValueError(
+                    raise TypeError(
                         f"Expected {attr_id} to be of class "
                         f"{attr_rel.target_definition.class_id} "
                         f"for {concept_id}, got {type(atom)}"
@@ -2772,7 +2781,7 @@ class OMOPVocabulariesV5:
 
                     # Check class (programming error)
                     if not isinstance(parent_node, parent_def.constructor):
-                        raise ValueError(
+                        raise TypeError(
                             f"Expected {parent_id} to be of class "
                             f"{parent_def.class_id} for {concept_id}, "
                             f"got {type(parent_node)}"
@@ -2907,7 +2916,7 @@ class OMOPVocabulariesV5:
 
                 # NOTE: This is not a cannonical rule yet, but we disallow
                 # unquantified strength for clinical drugs
-                node_strength = drug_node.get_strength_data()[0][1]  # pyright: ignore[reportUnknownVariableType]  # noqa: 501
+                node_strength = drug_node.get_strength_data()[0][1]  # pyright: ignore[reportUnknownVariableType]
                 if isinstance(
                     node_strength, (dc.LiquidConcentration, dc.GasPercentage)
                 ):

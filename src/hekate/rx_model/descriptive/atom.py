@@ -49,7 +49,7 @@ class MonoAtributeDefiniton(ConceptDefinition):
             )
 
         if not callable(getattr(dc.DrugNode, self.node_getter)):  # pyright: ignore[reportAny]
-            raise ValueError(
+            raise TypeError(
                 f"'{self.node_getter}' attribute is not callable on DrugNode"
             )
 

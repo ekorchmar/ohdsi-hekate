@@ -195,7 +195,7 @@ def test_sorting_ingredient(
 
     # TypeError on different types
     with pytest.raises(TypeError):
-        acetaminophen > omop_apap_1
+        _ = acetaminophen > omop_apap_1
 
 
 if __name__ == "__main__":
